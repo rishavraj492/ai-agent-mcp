@@ -1,0 +1,41 @@
+[
+  {
+    "reviewId": "gp-001",
+    "userName": "Fixture Person One",
+    "userImage": "https://example.invalid/avatar1.png",
+    "content": "Withdrawal stuck for 5 days, support not responding.",
+    "score": 1,
+    "thumbsUpCount": 12,
+    "reviewCreatedVersion": "24.10.1",
+    "at": "2026-11-28T09:15:00",
+    "replyContent": "Hi, please write to us. Team Groww",
+    "repliedAt": "2026-11-28T12:00:00",
+    "appVersion": "24.10.1"
+  },
+  {
+    "reviewId": "gp-002",
+    "userName": "Fixture Person Two",
+    "userImage": "https://example.invalid/avatar2.png",
+    "content": "KYC verification is pending since last week",
+    "score": 2,
+    "thumbsUpCount": 3,
+    "reviewCreatedVersion": null,
+    "at": "2026-11-20T18:40:00",
+    "replyContent": null,
+    "repliedAt": null,
+    "appVersion": null
+  },
+  {
+    "reviewId": "gp-003",
+    "userName": "Fixture Person Three",
+    "userImage": "https://example.invalid/avatar3.png",
+    "content": "Great app for SIP, very easy to use",
+    "score": 5,
+    "thumbsUpCount": 0,
+    "reviewCreatedVersion": "24.9.0",
+    "at": "2026-09-01T07:00:00",
+    "replyContent": null,
+    "repliedAt": null,
+    "appVersion": "24.9.0"
+  }
+]

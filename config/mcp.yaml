@@ -1,0 +1,27 @@
+# MCP server for Google Docs + Gmail: rishavraj492/mcp-server ("gmail-docs-mcp").
+# The agent talks to Google ONLY through this server; it never holds Google OAuth secrets.
+#
+# Pick one transport:
+#   http  - the Vercel deployment. The URL and bearer token come from .env:
+#           MCP_SERVER_URL and MCP_AUTH_TOKEN (one of the tokens in the server's
+#           MCP_AUTH_TOKENS on Vercel). `url` below is only the fallback.
+#   stdio - run the server locally: command "node", args ["<path to mcp-server>/dist/index.js"],
+#           env GOOGLE_OAUTH_CLIENT_FILE=<path to client_secret JSON> (paths only, no secrets).
+
+server:
+  transport: http
+  url: https://mcp-server-mu-vert.vercel.app/api/mcp   # fallback if MCP_SERVER_URL is unset
+  url_env: MCP_SERVER_URL
+  token_env: MCP_AUTH_TOKEN
+  command: null
+  args: []
+  env: {}
+  timeout_seconds: 60
+
+# Logical operation -> tool name exposed by the server. Checked against list_tools()
+# before any write (`python -m pulse check-mcp`).
+tools:
+  docs.append: google_docs_append_text   # appends plain text to the END of an existing Doc
+  gmail.create_draft: gmail_create_draft # saves a draft; never sends
+# The server also exposes gmail_send_email. It is deliberately NOT mapped, and the client
+# refuses to call it (delivery.denied_tools + any tool name containing "send").

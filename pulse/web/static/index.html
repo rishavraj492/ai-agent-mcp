@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Groww review pulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-title">
+      <h1>Groww review pulse</h1>
+      <label class="week">
+        <span class="sr-only">Week</span>
+        <select id="run" aria-label="Week"></select>
+      </label>
+    </div>
+    <div class="bar-actions">
+      <a id="open-doc" class="btn btn-quiet" target="_blank" rel="noopener" hidden>Open Google Doc</a>
+      <button id="add-doc" class="btn btn-quiet" type="button" disabled>Add this week to the Doc</button>
+      <button id="draft" class="btn btn-primary" type="button" disabled>Create Gmail draft</button>
+      <button id="logout" class="link" type="button" hidden>Log out</button>
+    </div>
+  </header>
+
+  <section id="login" class="login" hidden aria-labelledby="login-h">
+    <form id="login-form" class="login-form">
+      <h2 id="login-h">Log in to see this week's pulse</h2>
+      <label for="password">Team password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <p id="login-error" class="login-error" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit">Log in</button>
+    </form>
+  </section>
+
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  <div id="app">
+
+  <section class="figures" aria-label="This week in numbers">
+    <div class="figure"><span id="f-reviews" class="figure-value">–</span><span class="figure-label">reviews analysed</span></div>
+    <div class="figure"><span id="f-window" class="figure-value figure-small">–</span><span class="figure-label">review window</span></div>
+    <div class="figure"><span id="f-themes" class="figure-value">–</span><span class="figure-label">themes</span></div>
+    <div class="figure"><span id="f-watch" class="figure-value">–</span><span class="figure-label">fraud or money-lost claims</span></div>
+  </section>
+
+  <main class="layout">
+    <aside class="themes" aria-labelledby="themes-h">
+      <div class="panel-head">
+        <h2 id="themes-h">What users talk about</h2>
+        <button id="clear-theme" class="link" type="button" hidden>Show all reviews</button>
+      </div>
+      <p class="hint">Bar length is the share of reviews. Click a theme to read its reviews.</p>
+      <ol id="theme-list" class="theme-list"></ol>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw sw-neg"></i>complaint</span>
+        <span><i class="sw sw-neu"></i>neutral</span>
+        <span><i class="sw sw-pos"></i>praise</span>
+      </div>
+    </aside>
+
+    <section class="reviews" aria-labelledby="reviews-h">
+      <div class="panel-head">
+        <h2 id="reviews-h">Reviews</h2>
+        <span id="review-count" class="muted"></span>
+      </div>
+      <form id="filters" class="filters" role="search">
+        <input id="q" type="search" placeholder="Search reviews" aria-label="Search reviews">
+        <div class="stars-filter" role="group" aria-label="Filter by rating">
+          <button type="button" data-rating="" aria-pressed="true">All</button>
+          <button type="button" data-rating="1" aria-pressed="false">1★</button>
+          <button type="button" data-rating="2" aria-pressed="false">2★</button>
+          <button type="button" data-rating="3" aria-pressed="false">3★</button>
+          <button type="button" data-rating="4" aria-pressed="false">4★</button>
+          <button type="button" data-rating="5" aria-pressed="false">5★</button>
+        </div>
+      </form>
+      <ul id="review-list" class="review-list"></ul>
+      <button id="more" class="btn btn-quiet more" type="button" hidden>Show more reviews</button>
+    </section>
+  </main>
+
+  <section class="pulse" aria-labelledby="pulse-h">
+    <details id="pulse-box">
+      <summary><h2 id="pulse-h">This week's pulse</h2><span id="pulse-state" class="muted"></span></summary>
+      <article id="pulse-body" class="pulse-body"></article>
+    </details>
+  </section>
+
+  </div>
+
+  <dialog id="confirm">
+    <form method="dialog">
+      <h2 id="confirm-title">Create Gmail draft?</h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn btn-quiet">Cancel</button>
+        <button value="ok" class="btn btn-primary" id="confirm-ok">Create draft</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

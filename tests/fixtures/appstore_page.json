@@ -1,0 +1,25 @@
+{
+  "feed": {
+    "author": {"name": {"label": "iTunes Store"}},
+    "entry": [
+      {
+        "author": {"name": {"label": "FixtureReviewerA"}, "uri": {"label": "https://example.invalid/a"}},
+        "updated": {"label": "2026-11-25T03:04:05-07:00"},
+        "im:rating": {"label": "1"},
+        "im:version": {"label": "5.12.3"},
+        "id": {"label": "as-1001"},
+        "title": {"label": "Charts freeze"},
+        "content": {"label": "Charts freeze during market hours &amp; orders get stuck", "attributes": {"type": "text"}}
+      },
+      {
+        "author": {"name": {"label": "FixtureReviewerB"}, "uri": {"label": "https://example.invalid/b"}},
+        "updated": {"label": "2026-11-10T10:00:00-07:00"},
+        "im:rating": {"label": "4"},
+        "im:version": {"label": "5.12.0"},
+        "id": {"label": "as-1002"},
+        "title": {"label": "Good"},
+        "content": {"label": "Good for mutual funds but statements are slow", "attributes": {"type": "text"}}
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+# Groww Review Pulse — settings. See docs/architecture.md §8.
+# Secrets never go here; they come from environment variables (.env).
+
+app:
+  play_package: com.nextbillion.groww
+  appstore_app_id: null        # set (or APPSTORE_APP_ID env) to enable the App Store source
+  country: in
+  lang: en
+
+window_weeks: 10               # allowed 8–12
+max_reviews: 12000            # ~900 reviews/week; 10 weeks needs ~9,500
+
+ingest:
+  page_size: 200               # Play Store reviews per request (max 200)
+  page_delay_seconds: 1.0      # politeness delay between pages
+  max_attempts: 4              # per page, exponential backoff
+  appstore_max_pages: 10       # public RSS serves at most 10 pages × 50 reviews
+  request_timeout_seconds: 30
+
+clean:
+  min_words: 5                 # keep reviews with 5 or more words
+  languages: [en]              # English only; Hindi, Hinglish and other languages are dropped
+  min_language_confidence: 0.5
+  remove_emojis: true
+  dedupe_near_duplicates: true
+  bombing_warn_share: 0.05     # warn if duplicates are more than 5% of reviews
+
+theming:                       # see docs/implementation-plan.md Phase 3
+  review_max_chars: 240         # trim long reviews in prompts (Groq); null = full text
+  prelabel_generic_praise: true # "nice app" reviews labelled by rule, no model call
+  max_themes: 5
+  discovery_max_reviews: 80    # Groq 8k TPM: discovery must sample (Claude: 1500 = send all)
+  sample_size: 80              # stratified sample (rating x week) + all boosted reviews
+  generic_praise_max_words: 10 # 4-5 star reviews this short with no topic word = general praise
+  boost_keywords: [fraud, hacked, unauthorized, scam, "money deducted", "not credited"]
+  classify_batch_size: 50      # Groq: keep each request well under the TPM limit
+  max_parallel: 1              # Groq rate limit: one request at a time
+  discover_effort: medium
+  classify_effort: low
+  rediscover_other_share: 0.15 # re-discover themes if more than 15% of reviews land in "other"
+  rediscover_after_weeks: 4
+  trend_min_count: 10          # trend only when both 2-week periods have at least this many
+  agreement_sample: 0.05       # re-label 5% to measure consistency (10% on Claude)
+  agreement_min: 0.85
+  spotcheck_per_theme: 6
+
+selection:
+  min_theme_count: 3           # a theme needs at least this many reviews to be a top theme
+  min_quote_words: 8
+  shortlist_size: 10           # candidates per theme shown to the model
+  max_sentences_per_excerpt: 3
+  use_llm: true                # false = pick the best candidate by rules only (no API call)
+  effort: low
+
+pulse:
+  top_themes: 3
+  quotes: 3
+  actions: 3
+  max_words: 250
+  max_quote_words: 40          # per quote
+  max_total_quote_words: 90    # all quotes together
+  low_volume_threshold: 50
+  deliver_empty: false         # same as --deliver-empty
+  compose_effort: medium
+  summary_max_words: 14        # one-line summary per top theme
+  action_max_words: 22         # title + detail per action idea
+  evidence_per_theme: 8        # example reviews per theme shown to the model
+  compose_attempts: 2          # first draft + one re-compose with the failure reasons
+
+llm:
+  # Provider: groq (GROQ_API_KEY in .env) or anthropic (ANTHROPIC_API_KEY).
+  provider: groq
+  model: openai/gpt-oss-120b         # discovery, quote picking, writing
+  classify_model: openai/gpt-oss-20b # high-volume labelling; separate Groq quota
+  effort: medium                     # -> Groq reasoning_effort (low | medium | high)
+  max_tokens: 4096                   # output allowance per request (counts toward Groq TPM)
+  tokens_per_minute: 8000            # your Groq tier's TPM limit; requests are throttled to it
+  max_tokens_per_run: 400000
+  max_retries: 2
+  refusal_fallback: true             # anthropic only
+  # For Claude instead: provider: anthropic, model: claude-opus-5-5, classify_model: null,
+  # tokens_per_minute: null, and in theming: review_max_chars: null, discovery_max_reviews: 1500,
+  # sample_size: 600, classify_batch_size: 100, max_parallel: 4.
+
+delivery:
+  # The MCP server can only append to an EXISTING Doc: create one Google Doc once and put
+  # its ID here (the part of its URL between /d/ and /edit), or set PULSE_DOC_ID in .env.
+  doc_id: null
+  subject_prefix: "Groww Review Pulse"
+  allowed_recipients: []       # your own address / alias; PULSE_EMAIL_TO must be listed here
+  # Never called, even if mapped by mistake. Any tool whose name contains "send" is refused too.
+  denied_tools: [gmail_send_email, send_gmail_message, send_draft, send_email]
+
+run:
+  stale_lock_hours: 2
