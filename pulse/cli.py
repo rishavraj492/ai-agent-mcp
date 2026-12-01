@@ -318,6 +318,34 @@ def run(
 
 
 @app.command()
+def publish(
+    url: str = typer.Option("https://ai-agent-mcp-production.up.railway.app", "--url",
+                            help="The hosted API (Railway public domain)."),
+) -> None:
+    """Upload this week's cleaned results to the hosted server (needs PULSE_ADMIN_TOKEN).
+
+    Sends only PII-scrubbed outputs (themes, labelled reviews, selection, pulse,
+    summaries) and the theme list — never the raw reviews."""
+    from pulse.config import load_env
+    from pulse.web.importer import ImportError_, admin_token_from_env, collect
+    from pulse.web.importer import publish as send
+
+    _, run = _load()
+    env = load_env()
+    try:
+        token = admin_token_from_env()
+        body = collect(env.data_dir, run.run_id)
+        size_kb = sum(len(v.encode()) for v in body.files.values()) // 1024
+        typer.echo(f"[{run.run_id}] uploading {len(body.files)} files ({size_kb} KB)"
+                   f"{' + theme list' if body.taxonomy else ''} to {url} ...")
+        result = send(url, token, run.run_id, body)
+    except ImportError_ as e:
+        typer.secho(str(e), fg=typer.colors.RED, err=True)
+        raise typer.Exit(1) from None
+    typer.secho(f"  published: {', '.join(result['files'])}", fg=typer.colors.GREEN)
+
+
+@app.command()
 def web(
     port: int = typer.Option(8765, "--port", help="Port for the local web UI."),
 ) -> None:

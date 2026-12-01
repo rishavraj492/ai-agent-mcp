@@ -22,4 +22,15 @@ The page layout, all numbers and the user quotes are filled in by code. You writ
 
 {{quotes}}
 
+## Answer shape
+
+Every action has all three fields, `theme_id`, `title` and `detail`. For example:
+
+```json
+{"theme_lines": [{"theme_id": "charges_hidden_fees", "summary": "Traders find per-order F&O charges high and unclear."}],
+ "actions": [{"theme_id": "charges_hidden_fees",
+              "title": "Show fees before order confirm",
+              "detail": "Add a per-order brokerage and fee breakdown on the order screen."}]}
+```
+
 {{feedback}}

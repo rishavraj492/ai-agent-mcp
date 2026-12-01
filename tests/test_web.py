@@ -1,5 +1,6 @@
 """Web UI API tests (FastAPI TestClient; delivery goes to an in-process fake MCP server)."""
 
+import json
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
@@ -265,3 +266,68 @@ def test_status_needs_session(tmp_path):
     assert c.get("/api/status").status_code == 401
     c.post("/api/login", json={"password": PW})
     assert c.get("/api/status").json()["status"] == "idle"
+
+
+# --------------------------------------------------------------- import / publish
+def import_body(tmp_path):
+    from pulse.web.importer import collect
+
+    seed(tmp_path / "src")
+    (tmp_path / "src" / "taxonomy.json").write_text(
+        '{"version":1,"created_at":"2026-11-30T00:00:00Z","source_run":"2026-W49",'
+        '"themes":[{"id":"money","label":"Money movement"}]}', encoding="utf-8")
+    return collect(tmp_path / "src", "2026-W49")
+
+
+def test_import_requires_admin_token(tmp_path):
+    c = hosted(tmp_path)
+    body = import_body(tmp_path).model_dump()
+    assert c.post("/api/admin/import/2026-W49", json=body).status_code == 401
+
+
+def test_import_writes_run_and_taxonomy_then_page_has_data(tmp_path):
+    c = hosted(tmp_path)
+    body = import_body(tmp_path)
+    r = c.post("/api/admin/import/2026-W49", json=body.model_dump(),
+               headers={"Authorization": f"Bearer {ADMIN}"})
+    assert r.status_code == 200 and "pulse.md" in r.json()["files"] and r.json()["taxonomy"]
+    assert (tmp_path / "data" / "taxonomy.json").is_file()
+    c.post("/api/login", json={"password": PW})
+    d = c.get("/api/runs/2026-W49").json()
+    assert d["stage"] == "composed" and d["pulse"]["passed"] is True
+
+
+def test_import_refuses_raw_reviews_and_pii(tmp_path):
+    from pulse.web.importer import ImportBody
+
+    c = hosted(tmp_path)
+    auth = {"Authorization": f"Bearer {ADMIN}"}
+    raw = ImportBody(files={"raw_reviews.jsonl": "{}"}).model_dump()
+    r = c.post("/api/admin/import/2026-W49", json=raw, headers=auth)
+    assert r.status_code == 400 and "raw reviews" in r.json()["detail"]
+    line = CleanReview(idx=0, source="play", rating=1, text_clean="call me on 9876543210 now",
+                       date=NOW).model_dump_json()
+    pii = ImportBody(files={"clean_reviews.jsonl": line}).model_dump()
+    r = c.post("/api/admin/import/2026-W49", json=pii, headers=auth)
+    assert r.status_code == 400 and "personal data" in r.json()["detail"]
+    assert not (tmp_path / "data" / "runs" / "2026-W49").exists()
+
+
+def test_publish_client_sends_bearer_and_files(tmp_path):
+    import httpx
+
+    from pulse.web.importer import publish
+
+    seen = {}
+
+    def handler(request):
+        seen["auth"] = request.headers["authorization"]
+        seen["path"] = request.url.path
+        seen["files"] = sorted(json.loads(request.content)["files"])
+        return httpx.Response(200, json={"ok": True, "files": seen["files"], "taxonomy": True})
+
+    body = import_body(tmp_path)
+    out = publish("https://api.example", "tok" * 12, "2026-W49", body,
+                  http=httpx.Client(transport=httpx.MockTransport(handler)))
+    assert seen["auth"] == "Bearer " + "tok" * 12 and seen["path"] == "/api/admin/import/2026-W49"
+    assert "raw_reviews.jsonl" not in seen["files"] and out["ok"]

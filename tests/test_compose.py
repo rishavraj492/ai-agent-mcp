@@ -328,3 +328,11 @@ def test_EC_CMP_11_empty_week(tmp_path):
 def test_missing_selection_is_clear_error(tmp_path):
     with pytest.raises(ComposeError, match="earlier stages"):
         run_compose(Settings(), RunFolder(tmp_path, "x").ensure(), ComposeLLM([]))
+
+
+def test_action_without_title_still_renders_and_passes():
+    out = good_output()
+    out.actions[1].title = ""
+    md, checks = checks_for(out)
+    assert "2. (Money movement) Show expected credit date" in md
+    assert passed(checks)

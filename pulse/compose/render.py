@@ -22,7 +22,9 @@ class ThemeLine(BaseModel):
 
 class ActionIdea(BaseModel):
     theme_id: str
-    title: str
+    # Optional: some models drop it even under a strict schema. The page then shows the
+    # detail alone rather than failing the whole report.
+    title: str = ""
     detail: str
 
 
@@ -104,7 +106,11 @@ def render(ctx: PageContext, out: ComposeOutput) -> str:
     lines += ["", "## Action ideas"]
     for k, a in enumerate(out.actions, 1):
         label = labels.get(a.theme_id, a.theme_id)
-        lines.append(f"{k}. **{a.title.strip().rstrip('.')}** ({label}): {a.detail.strip()}")
+        title = a.title.strip().rstrip(".")
+        if title:
+            lines.append(f"{k}. **{title}** ({label}): {a.detail.strip()}")
+        else:
+            lines.append(f"{k}. ({label}) {a.detail.strip()}")
 
     footer = []
     if sel.watchlist:

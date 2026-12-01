@@ -26,6 +26,7 @@ from pulse.config import Env, McpConfig, Settings, load_env, load_mcp_config, lo
 from pulse.deliver.mcp_client import Connector
 from pulse.models import CleanReview, LabeledReview, ThemeSet
 from pulse.runs import RunFolder, run_id_for
+from pulse.web.importer import ImportBody, ImportError_, write_import
 from pulse.web.jobs import JobManager
 from pulse.web.security import (
     SESSION_COOKIE,
@@ -169,6 +170,18 @@ def create_app(
         if not bearer_ok(web.admin_token, request.headers.get("authorization")):
             return JSONResponse({"detail": "Missing or wrong admin token."}, status_code=401)
         return start_run(body or RunRequest())
+
+    @app.post("/api/admin/import/{run_id}")
+    def admin_import(request: Request, body: ImportBody,
+                     run_id: str = PathParam(..., pattern=RUN_ID_RE)) -> JSONResponse:
+        """Upload a week's cleaned results from a local run (`python -m pulse publish`)."""
+        if not bearer_ok(web.admin_token, request.headers.get("authorization")):
+            return JSONResponse({"detail": "Missing or wrong admin token."}, status_code=401)
+        try:
+            result = write_import(data_dir, run_id, body)
+        except ImportError_ as e:
+            return JSONResponse({"detail": str(e)}, status_code=400)
+        return JSONResponse({"ok": True, **result})
 
     @app.get("/api/admin/run")
     def admin_status(request: Request) -> JSONResponse:
