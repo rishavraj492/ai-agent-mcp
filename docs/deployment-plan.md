@@ -79,7 +79,9 @@ All of these are implemented and tested (`tests/test_web.py`, `tests/test_pipeli
 | `PULSE_ALLOWED_ORIGINS` | `https://<your-app>.vercel.app` | no |
 | `SERVE_STATIC` | `false` | no |
 
-**Railway — `pulse-cron`:** `PULSE_API_URL` (the `pulse-api` *private* URL, `http://pulse-api.railway.internal:<port>`), `PULSE_ADMIN_TOKEN` (same as above).
+**Railway — `pulse-cron`:** `PULSE_API_URL` = the API's *private* address, `http://ai-agent-mcp.railway.internal:${{ai-agent-mcp.PORT}}` (Railway reference variable; private networking is plain `http`), and `PULSE_ADMIN_TOKEN` (same value as on the API service).
+
+> **Two addresses, two jobs:** `ai-agent-mcp.railway.internal` is the **private** network name — only other Railway services in the project can reach it (the cron uses it). Vercel needs the **public** domain (`*.up.railway.app`), created under the API service's **Settings → Networking → Generate Domain**. The Dockerfile listens on `::` so both work.
 
 **Vercel — `pulse-web`:** none at runtime. The Railway URL goes into `vercel.json`'s rewrite.
 
@@ -96,10 +98,11 @@ Generate secrets locally, e.g. `python -c "import secrets; print(secrets.token_u
 2. Service settings: nothing to type — `railway.json` selects the **Dockerfile** builder and the `/healthz` health check; the Dockerfile's command is `uvicorn pulse.web.app:create_app --factory --host 0.0.0.0 --port $PORT --proxy-headers`.
 3. **Add a Volume** mounted at `/data`; set `PULSE_DATA_DIR=/data`.
 4. Add the variables from §3. Deploy.
-5. Seed data once (pick one):
+5. **Settings → Networking → Public Networking → Generate Domain** (target port = the port the service listens on, shown in the deploy logs; Railway's default `PORT` is `8080`). Copy the `https://<name>.up.railway.app` domain — it goes into `vercel.json`.
+6. Seed data once (pick one):
    - run the pipeline through the admin trigger (D3), **or**
    - copy the local `data/` folder in with `railway run` / `railway ssh` (keeps the existing `taxonomy.json`, so themes stay stable).
-6. Check: `GET https://<railway-domain>/healthz` → `200`; `GET /api/runs` without the cookie → `401`.
+7. Check: `GET https://<railway-domain>/healthz` → `200`; `GET /api/runs` without the cookie → `401`.
 
 ### D2 — Frontend on Vercel
 1. Point the Vercel project's **Root Directory** at `pulse/web/static` (the page, `app.js`, `style.css` and `vercel.json` are all there; asset paths are relative).
