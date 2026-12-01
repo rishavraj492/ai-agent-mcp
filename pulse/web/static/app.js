@@ -333,7 +333,12 @@ $("logout").addEventListener("click", async () => {
 });
 
 async function boot() {
-  const s = await fetch("api/session", { credentials: "same-origin" }).then((r) => r.json());
+  const res = await fetch("api/session", { credentials: "same-origin" });
+  if (!res.ok) {
+    notice(`Can't reach the server (HTTP ${res.status}). It may still be starting; refresh in a minute.`, "error");
+    return;
+  }
+  const s = await res.json();
   if (!s.logged_in) {
     if (s.password_required) { showLogin(); return; }
     notice("This server only answers requests from this computer. Set PULSE_UI_PASSWORD to use it remotely.", "error");
