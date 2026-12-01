@@ -79,9 +79,9 @@ All of these are implemented and tested (`tests/test_web.py`, `tests/test_pipeli
 | `PULSE_ALLOWED_ORIGINS` | `https://<your-app>.vercel.app` | no |
 | `SERVE_STATIC` | `false` | no |
 
-**Railway — `pulse-cron`:** `PULSE_API_URL` = the API's *private* address, `http://ai-agent-mcp.railway.internal:${{ai-agent-mcp.PORT}}` (Railway reference variable; private networking is plain `http`), and `PULSE_ADMIN_TOKEN` (same value as on the API service).
+**Railway — `pulse-cron`:** `PULSE_API_URL` = `https://ai-agent-mcp-production.up.railway.app` (the public domain; the admin route is protected by the token) and `PULSE_ADMIN_TOKEN` (same value as on the API service).
 
-> **Two addresses, two jobs:** `ai-agent-mcp.railway.internal` is the **private** network name — only other Railway services in the project can reach it (the cron uses it). Vercel needs the **public** domain (`*.up.railway.app`), created under the API service's **Settings → Networking → Generate Domain**. The Dockerfile listens on `::` so both work.
+> **Public vs private address:** Vercel and the cron use the **public** domain (`*.up.railway.app`, from **Settings → Networking → Generate Domain**). `ai-agent-mcp.railway.internal` is the private network name, reachable only from other Railway services. The Dockerfile listens on `0.0.0.0` (IPv4): binding to `::` gave a 502 on Railway's VM hosts because the public edge connects over IPv4.
 
 **Vercel — `pulse-web`:** none at runtime. The Railway URL goes into `vercel.json`'s rewrite.
 
