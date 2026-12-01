@@ -151,7 +151,8 @@ def hosted(tmp_path, log=None, pipeline=None, **kw):
 
 
 def test_healthz_is_open(tmp_path):
-    assert hosted(tmp_path).get("/healthz").json() == {"ok": True}
+    h = hosted(tmp_path).get("/healthz").json()
+    assert h["ok"] is True and h["weeks"] == 0 and "data_volume_mounted" in h
 
 
 def test_api_requires_login(tmp_path):

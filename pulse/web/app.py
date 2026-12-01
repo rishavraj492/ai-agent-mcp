@@ -12,6 +12,7 @@ counts only, never review text.
 
 from __future__ import annotations
 
+import os
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from pathlib import Path
@@ -114,7 +115,12 @@ def create_app(
     # ------------------------------------------------------------- health + auth
     @app.get("/healthz")
     def healthz() -> dict[str, Any]:
-        return {"ok": True}
+        """Liveness plus a storage diagnosis (no secrets, no review content): whether the
+        data folder is its own mounted volume (it survives redeploys) and how many weeks
+        it holds."""
+        runs_dir = data_dir / "runs"
+        weeks = sum(1 for p in runs_dir.iterdir() if p.is_dir()) if runs_dir.is_dir() else 0
+        return {"ok": True, "data_volume_mounted": os.path.ismount(data_dir), "weeks": weeks}
 
     @app.get("/api/session")
     def session(request: Request) -> dict[str, Any]:
