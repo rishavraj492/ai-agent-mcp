@@ -12,8 +12,9 @@ COPY pyproject.toml ./
 COPY pulse ./pulse
 COPY config ./config
 COPY prompts ./prompts
-RUN pip install -e . && useradd --create-home pulse && mkdir -p /data && chown pulse /data
-USER pulse
+# Runs as root: Railway mounts volumes owned by root, so a non-root user couldn't write
+# runs, taxonomy.json or state.json to /data.
+RUN pip install -e . && mkdir -p /data
 
 # Railway sets $PORT. "::" listens on IPv6 and IPv4, so both the public domain and the
 # private network (<service>.railway.internal, used by the cron) can reach it.
