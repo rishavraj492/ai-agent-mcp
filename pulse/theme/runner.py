@@ -69,6 +69,7 @@ def run_theme(
     def _discover(why: str) -> Taxonomy:
         log.append(f"discovering themes: {why}")
         tax, info = discover(reviews, settings, llm, run_id=run.run_id, previous=previous, now=now)
+        save_taxonomy(data_dir, tax)  # keep it even if labelling stops part-way
         log.append(f"  sent {info.reviews_sent} reviews (sampled={info.sampled}, "
                    f"boosted={info.boosted}), attempts={info.attempts}")
         warnings.extend(info.warnings)
@@ -80,7 +81,8 @@ def run_theme(
         log.append(f"reusing taxonomy v{previous.version} from {previous.source_run}")
     assert taxonomy is not None
 
-    labeled, cinfo = classify(reviews, taxonomy, settings, llm)
+    cache_path = run.root / "labels_cache.jsonl"
+    labeled, cinfo = classify(reviews, taxonomy, settings, llm, cache_path=cache_path)
     themes = compute(labeled, taxonomy, window_start=start, window_end=end,
                      trend_min_count=cfg.trend_min_count)
 
@@ -88,7 +90,7 @@ def run_theme(
     if not reason and themes.other_share > cfg.rediscover_other_share:
         reason = f"{themes.other_share:.0%} of reviews fell into 'other'"
         taxonomy = _discover(reason)
-        labeled, cinfo = classify(reviews, taxonomy, settings, llm)
+        labeled, cinfo = classify(reviews, taxonomy, settings, llm, cache_path=cache_path)
         themes = compute(labeled, taxonomy, window_start=start, window_end=end,
                          trend_min_count=cfg.trend_min_count)
     warnings.extend(cinfo.warnings)

@@ -33,7 +33,7 @@ theming:                       # see docs/implementation-plan.md Phase 3
   sample_size: 80              # stratified sample (rating x week) + all boosted reviews
   generic_praise_max_words: 10 # 4-5 star reviews this short with no topic word = general praise
   boost_keywords: [fraud, hacked, unauthorized, scam, "money deducted", "not credited"]
-  classify_batch_size: 50      # Groq: keep each request well under the TPM limit
+  classify_batch_size: 25      # Groq: short replies, so JSON is rarely cut off
   max_parallel: 1              # Groq rate limit: one request at a time
   discover_effort: medium
   classify_effort: low
@@ -71,7 +71,7 @@ llm:
   # Provider: groq (GROQ_API_KEY in .env) or anthropic (ANTHROPIC_API_KEY).
   provider: groq
   model: openai/gpt-oss-120b         # discovery, quote picking, writing
-  classify_model: openai/gpt-oss-20b # high-volume labelling; separate Groq quota
+  classify_model: openai/gpt-oss-120b # labelling; fewer schema failures than 20b
   effort: medium                     # -> Groq reasoning_effort (low | medium | high)
   max_tokens: 4096                   # output allowance per request (counts toward Groq TPM)
   tokens_per_minute: 8000            # your Groq tier's TPM limit; requests are throttled to it

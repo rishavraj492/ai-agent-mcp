@@ -138,6 +138,17 @@ class GroqClient:
                             model, r.status_code, delay, attempt + 1, message[:120])
                 self.sleep(delay)
                 continue
+            if r.status_code == 400 and _error_code(r) == "json_validate_failed":
+                # Length only (never content): a long, unterminated reply means it was cut
+                # off; a short one means the model broke the schema.
+                generated = _failed_generation(r)
+                log.warning("groq %s: output didn't fit the schema (%d chars, %s)%s", model,
+                            len(generated),
+                            "looks cut off" if generated and not generated.rstrip().endswith("}")
+                            else "complete but invalid",
+                            ", retrying" if attempt < 3 else "")
+                if attempt < 3:
+                    continue
             if r.status_code != 200:
                 raise GroqHTTPError(r.status_code, _error_message(r))
             j = r.json()
@@ -163,3 +174,17 @@ def _error_message(r: httpx.Response) -> str:
         return str(r.json().get("error", {}).get("message", ""))
     except ValueError:
         return r.text[:200]
+
+
+def _error_code(r: httpx.Response) -> str:
+    try:
+        return str(r.json().get("error", {}).get("code", ""))
+    except ValueError:
+        return ""
+
+
+def _failed_generation(r: httpx.Response) -> str:
+    try:
+        return str(r.json().get("error", {}).get("failed_generation") or "")
+    except ValueError:
+        return ""
