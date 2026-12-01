@@ -1,0 +1,3 @@
+# When the Vercel Root Directory is this folder: serve only the page's own files.
+*.py
+__pycache__/

@@ -1,0 +1,9 @@
+# Vercel serves only the static page; the Python backend runs on Railway.
+# Uploading nothing else keeps Vercel from detecting pyproject.toml / FastAPI.
+/*
+!/vercel.json
+!/pulse
+/pulse/*
+!/pulse/web
+/pulse/web/*
+!/pulse/web/static
